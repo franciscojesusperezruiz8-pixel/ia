@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Chat IA Pro</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #343541;
+  color: white;
+}
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.message {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 10px;
+  max-width: 70%;
+  animation: fadeIn 0.3s ease;
+}
+
+.user {
+  background: #10a37f;
+  align-self: flex-end;
+}
+
+.bot {
+  background: #444654;
+  align-self: flex-start;
+}
+
+.input-area {
+  display: flex;
+  padding: 10px;
+  background: #40414f;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  outline: none;
+  border-radius: 5px;
+}
+
+button {
+  margin-left: 10px;
+  padding: 12px;
+  background: #10a37f;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0d8c6d;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+  <div id="messages" class="messages"></div>
+
+  <div class="input-area">
+    <input id="input" placeholder="Escribe tu mensaje..." onkeydown="if(event.key==='Enter') enviar()">
+    <button onclick="enviar()">Enviar</button>
+  </div>
+</div>
+
+<script>
+let historial = JSON.parse(localStorage.getItem("chat")) || [];
+
+function mostrarMensajes() {
+  const chat = document.getElementById("messages");
+  chat.innerHTML = "";
+
+  historial.forEach(m => {
+    chat.innerHTML += `<div class="message ${m.tipo}">${m.texto}</div>`;
+  });
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function responder(mensaje) {
+  mensaje = mensaje.toLowerCase();
+
+  if (mensaje.includes("hola")) {
+    return "Hola 😎 ¿qué necesitas hoy?";
+  }
+
+  if (mensaje.includes("quien eres")) {
+    return "Soy una IA creada por ti, estilo ChatGPT 🔥";
+  }
+
+  if (mensaje.includes("como estas")) {
+    return "Todo bien, listo para ayudarte 🚀";
+  }
+
+  if (mensaje.includes("barberia")) {
+    return "💈 Ofrecemos cortes modernos, fades y estilos personalizados";
+  }
+
+  if (mensaje.includes("precio")) {
+    return "Los cortes están desde $5 🔥";
+  }
+
+  if (mensaje.includes("programacion")) {
+    return "La programación es crear soluciones usando código 💻";
+  }
+
+  if (mensaje.length > 20) {
+    return "Interesante 🤔 dame más detalles para ayudarte mejor";
+  }
+
+  return "Hmm 🤔 intenta explicarlo de otra forma";
+}
+
+function enviar() {
+  const input = document.getElementById("input");
+  const mensaje = input.value;
+
+  if (!mensaje) return;
+
+  historial.push({ tipo: "user", texto: mensaje });
+
+  const respuesta = responder(mensaje);
+
+  historial.push({ tipo: "bot", texto: respuesta });
+
+  localStorage.setItem("chat", JSON.stringify(historial));
+
+  input.value = "";
+
+  mostrarMensajes();
+}
+
+mostrarMensajes();
+</script>
+
+</body>
+</html>
